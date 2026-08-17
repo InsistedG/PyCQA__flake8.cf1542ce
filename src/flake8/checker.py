@@ -530,8 +530,6 @@ class FileChecker:
             row, column = self._extract_syntax_information(e)
             self.report(code, row, column, f"{type(e).__name__}: {e.args[0]}")
             return self.display_name, self.results, self.statistics
-
-        logical_lines = self.processor.statistics["logical lines"]
         self.statistics["logical lines"] = logical_lines
         return self.display_name, self.results, self.statistics
 
