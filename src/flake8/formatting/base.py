@@ -33,27 +33,6 @@ class BaseFormatter:
         output filename has been specified.
     """
 
-    def __init__(self, options: argparse.Namespace) -> None:
-        """Initialize with the options parsed from config and cli.
-
-        This also calls a hook, :meth:`after_init`, so subclasses do not need
-        to call super to call this method.
-
-        :param options:
-            User specified configuration parsed from both configuration files
-            and the command-line interface.
-        """
-        self.options = options
-        self.filename = options.output_file
-        self.output_fd: IO[str] | None = None
-        self.newline = "\n"
-        self.color = options.color == "always" or (
-            options.color == "auto"
-            and sys.stdout.isatty()
-            and _windows_color.terminal_supports_color
-        )
-        self.after_init()
-
     def after_init(self) -> None:
         """Initialize the formatter further."""
 
@@ -122,27 +101,6 @@ class BaseFormatter:
             count += sum(stat.count for stat in stats_for_error_code)
             self._write(f"{count:<5} {error_code} {statistic.message}")
 
-    def show_benchmarks(self, benchmarks: list[tuple[str, float]]) -> None:
-        """Format and print the benchmarks."""
-        # NOTE(sigmavirus24): The format strings are a little confusing, even
-        # to me, so here's a quick explanation:
-        # We specify the named value first followed by a ':' to indicate we're
-        # formatting the value.
-        # Next we use '<' to indicate we want the value left aligned.
-        # Then '10' is the width of the area.
-        # For floats, finally, we only want only want at most 3 digits after
-        # the decimal point to be displayed. This is the precision and it
-        # can not be specified for integers which is why we need two separate
-        # format strings.
-        float_format = "{value:<10.3} {statistic}".format
-        int_format = "{value:<10} {statistic}".format
-        for statistic, value in benchmarks:
-            if isinstance(value, int):
-                benchmark = int_format(statistic=statistic, value=value)
-            else:
-                benchmark = float_format(statistic=statistic, value=value)
-            self._write(benchmark)
-
     def show_source(self, error: Violation) -> str | None:
         """Show the physical line generating the error.
 
@@ -169,13 +127,6 @@ class BaseFormatter:
         # Physical lines have a newline at the end, no need to add an extra
         # one
         return f"{error.physical_line}{indent}^"
-
-    def _write(self, output: str) -> None:
-        """Handle logic of whether to use an output file or print()."""
-        if self.output_fd is not None:
-            self.output_fd.write(output + self.newline)
-        if self.output_fd is None or self.options.tee:
-            sys.stdout.buffer.write(output.encode() + self.newline.encode())
 
     def write(self, line: str | None, source: str | None) -> None:
         """Write the line either to the output file or stdout.
