@@ -179,7 +179,6 @@ class FileProcessor:
         """
         if self.logical_line:
             self.previous_indent_level = self.indent_level
-            self.previous_logical = self.logical_line
             if not self.indent_level:
                 self.previous_unindented_logical_line = self.logical_line
         self.blank_lines = 0
