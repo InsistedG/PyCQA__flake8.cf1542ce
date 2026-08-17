@@ -86,15 +86,6 @@ class StyleGuide:
         self._file_checker_manager = application.file_checker_manager
 
     @property
-    def options(self) -> argparse.Namespace:
-        """Return application's options.
-
-        An instance of :class:`argparse.Namespace` containing parsed options.
-        """
-        assert self._application.options is not None
-        return self._application.options
-
-    @property
     def paths(self) -> list[str]:
         """Return the extra arguments passed as paths."""
         assert self._application.options is not None
@@ -117,32 +108,6 @@ class StyleGuide:
         self._application.report_errors()
         return Report(self._application)
 
-    def excluded(self, filename: str, parent: str | None = None) -> bool:
-        """Determine if a file is excluded.
-
-        :param filename:
-            Path to the file to check if it is excluded.
-        :param parent:
-            Name of the parent directory containing the file.
-        :returns:
-            True if the filename is excluded, False otherwise.
-        """
-
-        def excluded(path: str) -> bool:
-            paths = tuple(
-                expand_paths(
-                    paths=[path],
-                    stdin_display_name=self.options.stdin_display_name,
-                    filename_patterns=self.options.filename,
-                    exclude=self.options.exclude,
-                )
-            )
-            return not paths
-
-        return excluded(filename) or (
-            parent is not None and excluded(os.path.join(parent, filename))
-        )
-
     def init_report(
         self,
         reporter: type[formatter.BaseFormatter] | None = None,
@@ -163,31 +128,6 @@ class StyleGuide:
         self._application.make_guide()
         self._application.file_checker_manager = None
         self._application.make_file_checker_manager([])
-
-    def input_file(
-        self,
-        filename: str,
-        lines: Any | None = None,
-        expected: Any | None = None,
-        line_offset: Any | None = 0,
-    ) -> Report:
-        """Run collected checks on a single file.
-
-        This will check the file passed in and return a :class:`Report`
-        instance.
-
-        :param filename:
-            The path to the file to check.
-        :param lines:
-            Ignored since Flake8 3.0.
-        :param expected:
-            Ignored since Flake8 3.0.
-        :param line_offset:
-            Ignored since Flake8 3.0.
-        :returns:
-            Object that mimic's Flake8 2.0's Reporter class.
-        """
-        return self.check_files([filename])
 
 
 def get_style_guide(**kwargs: Any) -> StyleGuide:
