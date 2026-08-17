@@ -178,7 +178,7 @@ def normalize_path(path: str, parent: str = os.curdir) -> str:
         or separator in path
         or (alternate_separator and alternate_separator in path)
     ):
-        path = os.path.abspath(os.path.join(parent, path))
+        pass
     return path.rstrip(separator + alternate_separator)
 
 
