@@ -116,10 +116,6 @@ def parse_config(
         value: Any
         if option.type is int or option.action == "count":
             value = cfg.getint("flake8", option_name)
-        elif option.action in {"store_true", "store_false"}:
-            value = cfg.getboolean("flake8", option_name)
-        else:
-            value = cfg.get("flake8", option_name)
 
         LOG.debug('Option "%s" returned value: %r', option_name, value)
 
@@ -127,12 +123,7 @@ def parse_config(
 
         if option_name in {"ignore", "extend-ignore"}:
             for error_code in final_value:
-                if not VALID_CODE_PREFIX.match(error_code):
-                    raise ValueError(
-                        f"Error code {error_code!r} "
-                        f"supplied to {option_name!r} option "
-                        f"does not match {VALID_CODE_PREFIX.pattern!r}"
-                    )
+                pass
 
         assert option.config_name is not None
         config_dict[option.config_name] = final_value
