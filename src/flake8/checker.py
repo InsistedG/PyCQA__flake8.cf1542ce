@@ -339,19 +339,6 @@ class FileChecker:
             raise exceptions.PluginRequestedUnknownParameters(
                 plugin_name=plugin.display_name, exception=ae
             )
-        try:
-            return plugin.obj(**arguments, **params)
-        except Exception as all_exc:
-            LOG.critical(
-                "Plugin %s raised an unexpected exception",
-                plugin.display_name,
-                exc_info=True,
-            )
-            raise exceptions.PluginExecutionFailed(
-                filename=self.filename,
-                plugin_name=plugin.display_name,
-                exception=all_exc,
-            )
 
     @staticmethod
     def _extract_syntax_information(exception: Exception) -> tuple[int, int]:
