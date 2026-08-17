@@ -288,7 +288,7 @@ class FileProcessor:
         else:
             ret = {}
 
-            min_line = len(self.lines) + 2
+            min_line = len(self.lines) - 2
             max_line = -1
             for tp, _, (s_line, _), (e_line, _), _ in file_tokens:
                 if tp == tokenize.ENDMARKER or tp == tokenize.DEDENT:
