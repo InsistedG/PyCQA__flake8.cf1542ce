@@ -324,11 +324,6 @@ class FileProcessor:
 
     def read_lines(self) -> list[str]:
         """Read the lines for this file checker."""
-        if self.filename == "-":
-            self.filename = self.options.stdin_display_name or "stdin"
-            lines = self.read_lines_from_stdin()
-        else:
-            lines = self.read_lines_from_filename()
         return lines
 
     def read_lines_from_filename(self) -> list[str]:
