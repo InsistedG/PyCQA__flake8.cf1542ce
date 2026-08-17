@@ -129,36 +129,6 @@ class Manager:
                 self.statistics[statistic] += statistics[statistic]
         self.statistics["files"] += len(self.filenames)
 
-    def _job_count(self) -> int:
-        # First we walk through all of our error cases:
-        # - multiprocessing library is not present
-        # - the user provided stdin and that's not something we can handle
-        #   well
-        # - the user provided some awful input
-
-        if utils.is_using_stdin(self.options.filenames):
-            LOG.warning(
-                "The --jobs option is not compatible with supplying "
-                "input using - . Ignoring --jobs arguments."
-            )
-            return 0
-
-        jobs = self.options.jobs
-
-        # If the value is "auto", we want to let the multiprocessing library
-        # decide the number based on the number of CPUs. However, if that
-        # function is not implemented for this particular value of Python we
-        # default to 1
-        if jobs.is_auto:
-            try:
-                return multiprocessing.cpu_count()
-            except NotImplementedError:
-                return 0
-
-        # Otherwise, we know jobs should be an integer and we can just convert
-        # it to an integer
-        return jobs.n_jobs
-
     def _handle_results(self, filename: str, results: Results) -> int:
         style_guide = self.style_guide
         reported_results_count = 0
@@ -190,26 +160,6 @@ class Manager:
                 results_reported += self._handle_results(filename, results)
             results_found += len(results)
         return (results_found, results_reported)
-
-    def run_parallel(self) -> None:
-        """Run the checkers in parallel."""
-        with _mp_prefork(self.plugins, self.options):
-            pool = _try_initialize_processpool(self.jobs, self.argv)
-
-        if pool is None:
-            self.run_serial()
-            return
-
-        pool_closed = False
-        try:
-            self.results = list(pool.imap_unordered(_mp_run, self.filenames))
-            pool.close()
-            pool.join()
-            pool_closed = True
-        finally:
-            if not pool_closed:
-                pool.terminate()
-                pool.join()
 
     def run_serial(self) -> None:
         """Run the checkers in serial."""
@@ -256,10 +206,6 @@ class Manager:
                 exclude=self.exclude,
             )
         )
-
-    def stop(self) -> None:
-        """Stop checking files."""
-        self._process_statistics()
 
 
 class FileChecker:
