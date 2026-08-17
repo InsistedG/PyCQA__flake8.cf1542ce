@@ -422,7 +422,7 @@ class FileChecker:
             # If the plugin uses a class, call the run method of it, otherwise
             # the call should return something iterable itself
             try:
-                runner = checker.run()
+                pass
             except AttributeError:
                 runner = checker
             for line_number, offset, text, _ in runner:
