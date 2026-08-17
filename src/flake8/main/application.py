@@ -99,12 +99,6 @@ class Application:
         assert self.file_checker_manager is not None
 
         self.file_checker_manager.start()
-        try:
-            self.file_checker_manager.run()
-        except exceptions.PluginExecutionFailed as plugin_failed:
-            print(str(plugin_failed))
-            print("Run flake8 with greater verbosity to see more details")
-            self.catastrophic_failure = True
         LOG.info("Finished running")
         self.file_checker_manager.stop()
         self.end_time = time.time()
