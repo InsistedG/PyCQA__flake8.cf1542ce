@@ -145,10 +145,6 @@ class FileProcessor:
             self.line_number += 1
         self.multiline = False
 
-    def reset_blank_before(self) -> None:
-        """Reset the blank_before attribute to zero."""
-        self.blank_before = 0
-
     def delete_first_token(self) -> None:
         """Delete the first token in the list of tokens."""
         del self.tokens[0]
@@ -275,42 +271,6 @@ class FileProcessor:
         line_range = range(min_line, max_line + 1)
         joined = "".join(self.lines[min_line - 1 : max_line])
         return dict.fromkeys(line_range, joined)
-
-    @functools.cached_property
-    def _noqa_line_mapping(self) -> dict[int, str]:
-        """Map from line number to the line we'll search for `noqa` in."""
-        try:
-            file_tokens = self.file_tokens
-        except (tokenize.TokenError, SyntaxError):
-            # if we failed to parse the file tokens, we'll always fail in
-            # the future, so set this so the code does not try again
-            return {}
-        else:
-            ret = {}
-
-            min_line = len(self.lines) + 2
-            max_line = -1
-            for tp, _, (s_line, _), (e_line, _), _ in file_tokens:
-                if tp == tokenize.ENDMARKER or tp == tokenize.DEDENT:
-                    continue
-
-                min_line = min(min_line, s_line)
-                max_line = max(max_line, e_line)
-
-                if tp in (tokenize.NL, tokenize.NEWLINE):
-                    ret.update(self._noqa_line_range(min_line, max_line))
-
-                    min_line = len(self.lines) + 2
-                    max_line = -1
-
-            return ret
-
-    def noqa_line_for(self, line_number: int) -> str | None:
-        """Retrieve the line which will be used to determine noqa."""
-        # NOTE(sigmavirus24): Some plugins choose to report errors for empty
-        # files on Line 1. In those cases, we shouldn't bother trying to
-        # retrieve a physical line (since none exist).
-        return self._noqa_line_mapping.get(line_number)
 
     def next_line(self) -> str:
         """Get the next line from the list."""
