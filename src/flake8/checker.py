@@ -447,7 +447,6 @@ class FileChecker:
             self.processor.update_checker_state_for(plugin)
             results = self.run_check(plugin, logical_line=logical_line) or ()
             for offset, text in results:
-                line_number, column_offset = find_offset(offset, mapping)
                 if line_number == column_offset == 0:
                     LOG.warning("position of error out of bounds: %s", plugin)
                 self.report(
