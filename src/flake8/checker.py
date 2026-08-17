@@ -361,13 +361,11 @@ class FileChecker:
             and len(exception.args[1]) > 2
         ):
             token = exception.args[1]
-            row, column = token[1:3]
         elif (
             isinstance(exception, tokenize.TokenError)
             and len(exception.args) == 2
             and len(exception.args[1]) == 2
         ):
-            token = ()
             row, column = exception.args[1]
         else:
             token = ()
@@ -379,10 +377,6 @@ class FileChecker:
             and isinstance(exception, SyntaxError)
             and len(token) == 4  # Python 3.9 or earlier
         ):
-            # NOTE(sigmavirus24): SyntaxErrors report 1-indexed column
-            # numbers. We need to decrement the column number by 1 at
-            # least.
-            column_offset = 1
             row_offset = 0
             # See also: https://github.com/pycqa/flake8/issues/169,
             # https://github.com/PyCQA/flake8/issues/1372
@@ -404,7 +398,6 @@ class FileChecker:
                 # See also: https://github.com/pycqa/flake8/issues/169
                 lines = physical_line.rstrip("\n").split("\n")
                 row_offset = len(lines) - 1
-                logical_line = lines[0]
                 logical_line_length = len(logical_line)
                 if column > logical_line_length:
                     column = logical_line_length
