@@ -124,16 +124,6 @@ def parse_files_to_codes_mapping(  # noqa: C901
             State.seen_sep = True
         # looking for filenames
         elif not State.seen_colon:
-            if token.tp == _COLON:
-                State.seen_colon = True
-                State.seen_sep = True
-            elif State.seen_sep and token.tp == _FILE:
-                State.filenames.append(token.src)
-                State.seen_sep = False
-            else:
-                raise _unexpected_token()
-        # looking for codes
-        else:
             if token.tp == _EOF:
                 _reset()
             elif State.seen_sep and token.tp == _CODE:
@@ -141,6 +131,15 @@ def parse_files_to_codes_mapping(  # noqa: C901
                 State.seen_sep = False
             elif State.seen_sep and token.tp == _FILE:
                 _reset()
+                State.filenames.append(token.src)
+                State.seen_sep = False
+            else:
+                raise _unexpected_token()
+        else:
+            if token.tp == _COLON:
+                State.seen_colon = True
+                State.seen_sep = True
+            elif State.seen_sep and token.tp == _FILE:
                 State.filenames.append(token.src)
                 State.seen_sep = False
             else:
