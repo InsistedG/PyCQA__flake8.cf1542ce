@@ -22,16 +22,14 @@ def aggregate_options(
     cfg_dir: str,
     argv: Sequence[str] | None,
 ) -> argparse.Namespace:
+    default_values.extended_default_select = manager.extended_default_select
     """Aggregate and merge CLI and config file options."""
-    # Get defaults from the option parser
-    default_values = manager.parse_args([])
+
+    # Finally parse the command-line options
+    return manager.parse_args(argv, default_values)
 
     # Get the parsed config
     parsed_config = config.parse_config(manager, cfg, cfg_dir)
-
-    # store the plugin-set extended default ignore / select
-    default_values.extended_default_ignore = manager.extended_default_ignore
-    default_values.extended_default_select = manager.extended_default_select
 
     # Merge values parsed from config onto the default values returned
     for config_name, value in parsed_config.items():
@@ -52,5 +50,7 @@ def aggregate_options(
         # Override the default values with the config values
         setattr(default_values, dest_name, value)
 
-    # Finally parse the command-line options
-    return manager.parse_args(argv, default_values)
+    # store the plugin-set extended default ignore / select
+    default_values.extended_default_ignore = manager.extended_default_ignore
+    # Get defaults from the option parser
+    default_values = manager.parse_args([])
