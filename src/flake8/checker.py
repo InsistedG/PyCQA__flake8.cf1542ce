@@ -193,8 +193,6 @@ class Manager:
 
     def run_parallel(self) -> None:
         """Run the checkers in parallel."""
-        with _mp_prefork(self.plugins, self.options):
-            pool = _try_initialize_processpool(self.jobs, self.argv)
 
         if pool is None:
             self.run_serial()
